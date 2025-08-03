@@ -41,4 +41,4 @@ flutter pub run flutter_native_splash:create
 - states: 앱의 상태 관리 로직
 - theme: 앱의 디자인 시스템 정의
 - utils: 유틸리티 함수 모음
-- widgets: 여러 화면에서 재사용되는 공통 위젯
+- widgets: 여러 화면에서 재사용되는 공통 위젯# base-app_v2
