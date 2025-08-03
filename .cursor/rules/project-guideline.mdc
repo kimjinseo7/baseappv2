@@ -1,0 +1,468 @@
+---
+alwaysApply: true
+---
+
+```markdown
+---
+description: Flutter Development Rules
+globs:
+alwaysApply: true
+---
+
+# Flutter Development Rules
+
+## 🏗 프로젝트 구조 및 아키텍처
+
+### 디렉토리 구조 규칙
+```
+lib/
+├── main.dart              # 앱 진입점
+├── router.dart            # 라우팅 설정
+├── clients/               # 외부 서비스 통신 클라이언트
+├── models/                # 데이터 모델 정의
+├── screens/               # 화면 위젯들
+├── services/              # 비즈니스 로직 서비스
+├── states/                # 상태 관리 (Provider)
+├── theme/                 # 디자인 시스템
+├── utils/                 # 유틸리티 함수
+└── widgets/               # 재사용 가능한 위젯
+```
+
+### 파일 네이밍 규칙
+- **snake_case** 사용: `home_screen.dart`, `user_service.dart`
+- 화면 파일: `{화면명}_screen.dart`
+- 서비스 파일: `{서비스명}_service.dart`
+- 모델 파일: `{모델명}_model.dart`
+- 위젯 파일: `{위젯명}_widget.dart`
+
+## 📦 핵심 패키지 및 사용법
+
+### 라우팅 (go_router)
+```dart
+// router.dart
+import 'package:go_router/go_router.dart';
+
+final router = GoRouter(
+  initialLocation: '/',
+  routes: [
+    GoRoute(
+      path: '/',
+      builder: (context, state) => const HomeScreen(),
+    ),
+    GoRoute(
+      path: '/detail/:id',
+      builder: (context, state) => DetailScreen(
+        id: state.pathParameters['id']!,
+      ),
+    ),
+  ],
+);
+```
+
+### 상태 관리 (Provider)
+```dart
+// states/app_state.dart
+import 'package:flutter/foundation.dart';
+
+class AppState extends ChangeNotifier {
+  String _currentUser = '';
+  
+  String get currentUser => _currentUser;
+  
+  void setUser(String user) {
+    _currentUser = user;
+    notifyListeners();
+  }
+}
+
+// main.dart에서 Provider 설정
+MultiProvider(
+  providers: [
+    ChangeNotifierProvider(create: (_) => AppState()),
+  ],
+  child: MaterialApp.router(...),
+)
+```
+
+### 환경 변수 (flutter_dotenv)
+```dart
+// .env 파일
+API_BASE_URL=https://api.example.com
+API_KEY=your_api_key
+
+// main.dart에서 로드
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
+void main() async {
+  await dotenv.load(fileName: ".env");
+  runApp(const MyApp());
+}
+
+// 사용법
+final apiUrl = dotenv.env['API_BASE_URL'];
+```
+
+### 폰트 (google_fonts)
+```dart
+// theme/app_theme.dart
+import 'package:google_fonts/google_fonts.dart';
+
+ThemeData getAppTheme() {
+  return ThemeData(
+    textTheme: GoogleFonts.notoSansTextTheme(),
+    primaryTextTheme: GoogleFonts.notoSansTextTheme(),
+  );
+}
+```
+
+### 권한 처리 (permission_handler)
+```dart
+// utils/permission_utils.dart
+import 'package:permission_handler/permission_handler.dart';
+
+class PermissionUtils {
+  static Future<bool> requestCameraPermission() async {
+    final status = await Permission.camera.request();
+    return status.isGranted;
+  }
+  
+  static Future<bool> requestLocationPermission() async {
+    final status = await Permission.location.request();
+    return status.isGranted;
+  }
+}
+```
+
+### 국제화 (intl)
+```dart
+// utils/date_formatter.dart
+import 'package:intl/intl.dart';
+
+class DateFormatter {
+  static String formatDate(DateTime date) {
+    return DateFormat('yyyy-MM-dd').format(date);
+  }
+  
+  static String formatDateTime(DateTime date) {
+    return DateFormat('yyyy-MM-dd HH:mm').format(date);
+  }
+  
+  static String formatCurrency(double amount) {
+    return NumberFormat.currency(locale: 'ko_KR', symbol: '₩').format(amount);
+  }
+}
+```
+
+## �� UI/UX 개발 규칙
+
+### 위젯 구조 규칙
+```dart
+// screens/example_screen.dart
+import 'package:flutter/material.dart';
+
+class ExampleScreen extends StatelessWidget {
+  const ExampleScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('화면 제목'),
+        elevation: 0,
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            children: [
+              // 위젯들...
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+```
+
+### 반응형 디자인 규칙
+```dart
+// 위젯에서 화면 크기 고려
+Widget build(BuildContext context) {
+  final screenWidth = MediaQuery.of(context).size.width;
+  final screenHeight = MediaQuery.of(context).size.height;
+  
+  return LayoutBuilder(
+    builder: (context, constraints) {
+      if (constraints.maxWidth > 600) {
+        return _buildTabletLayout();
+      } else {
+        return _buildMobileLayout();
+      }
+    },
+  );
+}
+```
+
+### 테마 사용 규칙
+```dart
+// theme/app_theme.dart
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+class AppTheme {
+  static ThemeData get lightTheme {
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: Colors.deepPurple,
+        brightness: Brightness.light,
+      ),
+      textTheme: GoogleFonts.notoSansTextTheme(),
+      appBarTheme: const AppBarTheme(
+        elevation: 0,
+        centerTitle: true,
+      ),
+    );
+  }
+  
+  static ThemeData get darkTheme {
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: Colors.deepPurple,
+        brightness: Brightness.dark,
+      ),
+      textTheme: GoogleFonts.notoSansTextTheme(),
+    );
+  }
+}
+```
+
+## �� 개발 도구 및 설정
+
+### 스플래시 화면 설정
+```yaml
+# pubspec.yaml
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: "assets/icons/splash12.png"
+  android: true
+  ios: true
+  android_12:
+    color: "#FFFFFF"
+    image: "assets/icons/splash12.png"
+  fullscreen: false
+  android_gravity: center
+  ios_content_mode: center
+```
+
+### 앱 아이콘 설정
+```yaml
+# pubspec.yaml
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icons/icon.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/icons/icon.png"
+  min_sdk_android: 21
+```
+
+### 명령어
+```bash
+# 스플래시 화면 생성
+flutter pub run flutter_native_splash:create
+
+# 스플래시 화면 제거 후 재생성
+flutter pub run flutter_native_splash:remove
+flutter clean
+flutter pub get
+flutter pub run flutter_native_splash:create
+
+# 앱 아이콘 생성
+flutter pub run flutter_launcher_icons
+```
+
+## 📝 코드 스타일 규칙
+
+### 변수 및 함수 네이밍
+- **camelCase** 사용: `userName`, `getUserData()`
+- Boolean 변수: `isVisible`, `hasPermission`, `canEdit`
+- 상수: `const String API_BASE_URL = '...'`
+
+### 주석 작성 규칙
+```dart
+/// 사용자 정보를 가져오는 함수
+/// 
+/// [userId] 사용자 ID
+/// [forceRefresh] 강제 새로고침 여부
+/// 
+/// Returns 사용자 정보 모델
+Future<UserModel> getUserInfo(String userId, {bool forceRefresh = false}) async {
+  // 함수 로직...
+}
+```
+
+### 에러 처리 규칙
+```dart
+// 서비스 레이어에서 에러 처리
+class UserService {
+  Future<UserModel> getUser(String userId) async {
+    try {
+      final response = await _apiClient.get('/users/$userId');
+      return UserModel.fromJson(response.data);
+    } catch (e) {
+      throw UserException('사용자 정보를 가져오는데 실패했습니다: $e');
+    }
+  }
+}
+
+// UI 레이어에서 에러 처리
+FutureBuilder<UserModel>(
+  future: userService.getUser(userId),
+  builder: (context, snapshot) {
+    if (snapshot.hasError) {
+      return Center(
+        child: Text('오류가 발생했습니다: ${snapshot.error}'),
+      );
+    }
+    if (snapshot.hasData) {
+      return UserInfoWidget(user: snapshot.data!);
+    }
+    return const CircularProgressIndicator();
+  },
+)
+```
+
+## 🚀 성능 최적화 규칙
+
+### 위젯 최적화
+```dart
+// const 생성자 사용
+class MyWidget extends StatelessWidget {
+  const MyWidget({super.key});
+  
+  @override
+  Widget build(BuildContext context) {
+    return Container();
+  }
+}
+
+// 불필요한 rebuild 방지
+class OptimizedWidget extends StatelessWidget {
+  const OptimizedWidget({super.key});
+  
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AppState>(
+      builder: (context, appState, child) {
+        return Text(appState.currentUser);
+      },
+    );
+  }
+}
+```
+
+### 이미지 최적화
+```dart
+// 이미지 캐싱 및 최적화
+Image.asset(
+  'assets/images/logo.png',
+  width: 100,
+  height: 100,
+  fit: BoxFit.contain,
+  cacheWidth: 200, // 메모리 사용량 최적화
+  cacheHeight: 200,
+)
+```
+
+## 🔒 보안 규칙
+
+### 환경 변수 관리
+- 민감한 정보는 `.env` 파일에 저장
+- `.env` 파일은 `.gitignore`에 추가
+- API 키, 비밀번호 등은 절대 코드에 하드코딩 금지
+
+### 권한 처리
+```dart
+// 권한 요청 전 상태 확인
+Future<void> requestPermission() async {
+  final status = await Permission.camera.status;
+  
+  if (status.isDenied) {
+    final result = await Permission.camera.request();
+    if (result.isDenied) {
+      // 사용자에게 권한 필요성 설명
+      _showPermissionDialog();
+    }
+  }
+}
+```
+
+## �� 테스트 규칙
+
+### 위젯 테스트
+```dart
+// test/widget_test.dart
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('홈 화면 테스트', (WidgetTester tester) async {
+    await tester.pumpWidget(const MyApp());
+    
+    expect(find.text('홈 화면'), findsOneWidget);
+    expect(find.text('기능을 추가해주세요!'), findsOneWidget);
+  });
+}
+```
+
+### 단위 테스트
+```dart
+// test/services/user_service_test.dart
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('UserService Tests', () {
+    test('사용자 정보 가져오기', () async {
+      final service = UserService();
+      final user = await service.getUser('test_id');
+      
+      expect(user.id, equals('test_id'));
+      expect(user.name, isNotEmpty);
+    });
+  });
+}
+```
+
+## 📱 플랫폼별 고려사항
+
+### Android 설정
+- `android/app/build.gradle`에서 최소 SDK 버전 확인
+- 권한 설정은 `android/app/src/main/AndroidManifest.xml`에서
+
+### iOS 설정
+- `ios/Runner/Info.plist`에서 권한 설명 추가
+- iOS 시뮬레이터와 실제 기기 테스트 모두 수행
+
+### 웹 설정
+- 웹 지원 시 반응형 디자인 필수
+- 브라우저 호환성 고려
+
+## 🎯 베스트 프랙티스
+
+1. **상태 관리**: Provider 패턴 사용, 불필요한 rebuild 방지
+2. **에러 처리**: 모든 비동기 작업에 try-catch 적용
+3. **성능**: const 생성자, 불필요한 위젯 생성 방지
+4. **접근성**: Semantics 위젯 사용, 스크린 리더 지원
+5. **국제화**: 하드코딩된 텍스트 제거, 다국어 지원 준비
+6. **테스트**: 주요 기능에 대한 단위/위젯 테스트 작성
+7. **문서화**: 복잡한 로직에 주석 추가, README 업데이트
+
+## 🚨 주의사항
+
+- **메모리 누수**: Stream 구독 해제, 컨트롤러 dispose 필수
+- **성능**: 큰 리스트는 ListView.builder 사용
+- **보안**: 민감한 정보는 안전한 저장소 사용
+- **권한**: 필요한 권한만 요청, 사용자에게 명확한 설명 제공
+```
